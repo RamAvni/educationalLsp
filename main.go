@@ -48,6 +48,15 @@ func handleMessage(logger *log.Logger, method string, contnents []byte) {
 		os.Stdout.Write([]byte(reply))
 
 		logger.Print("Sent the reply")
+
+	case "textDocument/didOpen":
+		var request lsp.DidOpenTextDocumentNotification
+		if err := json.Unmarshal(contnents, &request); err != nil {
+			logger.Printf("Hey, we couldn't parse this: %s", err)
+		}
+
+		logger.Printf("Opened: %s %s",
+			request.Params.TextDocument.URI, request.Params.TextDocument.Text)
 	}
 }
 
