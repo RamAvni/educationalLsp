@@ -1,9 +1,0 @@
-[educationalLsp]2025/10/15 01:08:33 main.go:14: I HAVE RISEN YET AGAIN!
-[educationalLsp]2025/10/15 01:08:33 main.go:32: Recieved message with method: initialize
-[educationalLsp]2025/10/15 01:08:33 main.go:41: Connected to: Neovim 0.11.4+v0.11.4
-[educationalLsp]2025/10/15 01:08:33 main.go:47: Sending Reply.. : Content-Length: 130
-
-{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":1},"serverInfo":{"name":"educationalLsp","version":"0.0.0"}}}
-[educationalLsp]2025/10/15 01:08:33 main.go:50: Sent the reply
-[educationalLsp]2025/10/15 01:08:33 main.go:32: Recieved message with method: initialized
-[educationalLsp]2025/10/15 01:08:33 main.go:32: Recieved message with method: textDocument/didOpen
