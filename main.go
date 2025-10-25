@@ -6,6 +6,7 @@ import (
 	"educationalLsp/lsp"
 	"educationalLsp/rpc"
 	"encoding/json"
+	"io"
 	"log"
 	"os"
 )
@@ -17,6 +18,7 @@ func main() {
 	scanner.Split(rpc.Split)
 
 	state := analysis.NewState()
+	writer := os.Stdout
 
 	for scanner.Scan() {
 		msg := scanner.Bytes()
@@ -26,12 +28,12 @@ func main() {
 			continue
 		}
 
-		handleMessage(logger, state, method, contents)
+		handleMessage(logger, writer, state, method, contents)
 	}
 
 }
 
-func handleMessage(logger *log.Logger, state analysis.State, method string, contnents []byte) {
+func handleMessage(logger *log.Logger, writer io.Writer, state analysis.State, method string, contnents []byte) {
 	logger.Printf("Recieved message with method: %s", method)
 
 	switch method {
@@ -46,9 +48,7 @@ func handleMessage(logger *log.Logger, state analysis.State, method string, cont
 			request.Params.ClientInfo.Version)
 
 		msg := lsp.NewInitializeResponse(request.ID)
-		reply := rpc.EncodeMessage(msg)
-		logger.Printf("Sending Reply.. : %v", reply)
-		os.Stdout.Write([]byte(reply))
+		writeRespone(writer, msg)
 
 		logger.Print("Sent the reply")
 
@@ -74,7 +74,22 @@ func handleMessage(logger *log.Logger, state analysis.State, method string, cont
 		for _, change := range request.Params.ContentChanges {
 			state.UpdateDocument(request.Params.TextDocument.URI, change.Text)
 		}
+
+	case "textDocument/hover":
+		var request lsp.HoverRequest
+		if err := json.Unmarshal(contnents, &request); err != nil {
+			logger.Printf("textDocument/didChange: %s", err)
+			return
+		}
+
+		response := state.Hover(request.ID, request.Params.TextDocument.URI, request.Params.Position)
+		writeRespone(writer, response)
 	}
+}
+
+func writeRespone(writer io.Writer, msg any) {
+	reply := rpc.EncodeMessage(msg)
+	writer.Write([]byte(reply))
 }
 
 func getLogger(filename string) *log.Logger {
