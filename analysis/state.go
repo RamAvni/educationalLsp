@@ -63,3 +63,39 @@ func getWordByCharacterPos(line string, characterPos uint) string {
 
 	return line[prefixSpacePos:suffixSpacePos]
 }
+
+func (s *State) Definition(id int, uri string, position lsp.Position) lsp.DefinitionResponse {
+	return lsp.DefinitionResponse{
+		Response: lsp.Response{
+			RPC: "2.0",
+			ID:  &id,
+		},
+		Result: lsp.Location{
+			URI: uri,
+			Range: lsp.Range{
+				Start: lsp.Position{
+					Line:      position.Line - 1,
+					Character: 0,
+				},
+				End: lsp.Position{
+					Line:      position.Line - 1,
+					Character: 0,
+				},
+			},
+		},
+	}
+}
+
+func (s *State) CodeAction(id int, uri string) lsp.CodeActionResponse {
+	// text := s.Documents[uri]
+
+	// actions := []lsp.CodeAction{}
+
+	return lsp.CodeActionResponse{
+		Response: lsp.Response{
+			RPC: "2.0",
+			ID:  &id,
+		},
+		Result: []lsp.CodeAction{},
+	}
+}
